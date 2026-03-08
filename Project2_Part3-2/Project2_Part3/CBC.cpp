@@ -32,6 +32,18 @@ string CBC_encryption(vector<string> blocks, string key, string IV) {
 
 string CBC_decryption(vector<string> blocks, string key, string IV) {
   string decrypted;
+  string prevBlock = IV; //initializing previous block as IV for first iteration
+  vector<string> keys = key_gen(key); //generating round keys
+
+  for(size_t i = 0; i<blocks.size(); i++){ //cycle through blocks
+    string block = blocks[i];
+    string decBlock = decryption(block,keys); //use decrypt function on block first
+
+    string PXORC1 = XOR(decBlock,prevBlock,64); //XOR with previous block/IV after decryption function
+    decrypted+=PXORC1; //add plaintext block to decrypted text string
+
+    prevBlock = block; //set prevBlock to current block for next iteration of loop
+  }
   
   return decrypted;
 }
